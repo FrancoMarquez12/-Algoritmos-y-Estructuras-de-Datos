@@ -1,0 +1,139 @@
+using System;
+
+class Ejercicio5DataCenter
+{
+    const int FILAS = 10;
+    const int COLS = 10;
+
+    static void Main()
+    {
+        int[,] dc = new int[FILAS, COLS];
+
+        // 1. Carga y Validación de Matriz
+        Console.WriteLine("Ingrese la carga de CPU (0-100%) para los 100 servidores:");
+        for (int i = 0; i < FILAS; i++)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                int carga;
+                do
+                {
+                    Console.Write($"Servidor [{i},{j}]: ");
+                    carga = int.Parse(Console.ReadLine()!);
+                    if (carga < 0 || carga > 100)
+                    {
+                        Console.WriteLine("Valor fuera de rango. Debe estar entre 0 y 100.");
+                    }
+                } while (carga < 0 || carga > 100);
+                dc[i, j] = carga;
+            }
+        }
+
+        // 2. Identificación de "Zonas Críticas"
+        Console.WriteLine("\n--- ZONAS CRÍTICAS (CPU > 85%) ---");
+        double maxPromFila = -1;
+        int filaCritica = -1;
+        for (int i = 0; i < FILAS; i++)
+        {
+            int sumaFila = 0;
+            for (int j = 0; j < COLS; j++)
+            {
+                sumaFila += dc[i, j];
+                if (dc[i, j] > 85)
+                {
+                    Console.WriteLine($"Estado Crítico en ({i}, {j}): {dc[i, j]}%");
+                }
+            }
+            double promFila = (double)sumaFila / COLS;
+            if (promFila > maxPromFila)
+            {
+                maxPromFila = promFila;
+                filaCritica = i;
+            }
+        }
+        Console.WriteLine($"El Gabinete (Fila) {filaCritica} tiene el mayor promedio ({maxPromFila:F2}%). Sugerencia: ventilación extra.");
+
+        // 3. Algoritmo de Redistribución de Carga (Load Balancing)
+        int maxCarga = dc[0, 0], minCarga = dc[0, 0];
+        for (int i = 0; i < FILAS; i++)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                if (dc[i, j] > maxCarga) maxCarga = dc[i, j];
+                if (dc[i, j] < minCarga) minCarga = dc[i, j];
+            }
+        }
+        int diferencia = maxCarga - minCarga;
+        Console.WriteLine($"\nCarga más alta: {maxCarga}% | Carga más baja: {minCarga}% | Diferencia: {diferencia}%");
+        if (diferencia > 50)
+        {
+            Console.WriteLine("ALERTA: Desbalanceo del Cluster");
+        }
+
+        // 5. Análisis de Densidad (Mapa Binario) - antes del apagón
+        Console.WriteLine("\n--- MAPA BINARIO ---");
+        for (int i = 0; i < FILAS; i++)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                if (dc[i, j] < 20)
+                {
+                    Console.Write("[.]");
+                }
+                else if (dc[i, j] <= 80)
+                {
+                    Console.Write("[#]");
+                }
+                else
+                {
+                    Console.Write("[!]");
+                }
+            }
+            Console.WriteLine();
+        }
+
+        // 6. Cálculo de Consumo Energético Estimado (100W base + 2W por cada 1% CPU)
+        int consumoTotalWatts = 0;
+        for (int i = 0; i < FILAS; i++)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                consumoTotalWatts += 100 + (dc[i, j] * 2);
+            }
+        }
+        Console.WriteLine($"\nConsumo energético total estimado: {consumoTotalWatts} W");
+
+        // 4. Simulación de Fallo de Fila (Fallo de Energía)
+        double promedioAntes = CalcularPromedioTotal(dc);
+        Console.Write("\nIngrese el número de fila (0-9) para simular un fallo de energía: ");
+        int filaApagon = int.Parse(Console.ReadLine()!);
+        if (filaApagon >= 0 && filaApagon < FILAS)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                dc[filaApagon, j] = 0;
+            }
+            double promedioDespues = CalcularPromedioTotal(dc);
+            Console.WriteLine($"Promedio antes del apagón: {promedioAntes:F2}%");
+            Console.WriteLine($"Promedio después del apagón: {promedioDespues:F2}%");
+            Console.WriteLine($"El promedio bajó en: {(promedioAntes - promedioDespues):F2} puntos porcentuales.");
+        }
+        else
+        {
+            Console.WriteLine("Número de fila inválido.");
+        }
+    }
+
+    static double CalcularPromedioTotal(int[,] matriz)
+    {
+        int suma = 0;
+        for (int i = 0; i < FILAS; i++)
+        {
+            for (int j = 0; j < COLS; j++)
+            {
+                suma += matriz[i, j];
+            }
+        }
+        return (double)suma / (FILAS * COLS);
+    }
+}
