@@ -1,0 +1,15 @@
+static void Insercion(int[] numeros)
+{
+    for (int i = 1; i < numeros.Length; i++)
+    {
+        int actual = numeros[i];
+        int pos = i - 1;
+
+        while (pos >= 0 && numeros[pos] > actual)
+        {
+            numeros[pos + 1] = numeros[pos];
+            pos--;
+        }
+        numeros[pos + 1] = actual;
+    }
+}
