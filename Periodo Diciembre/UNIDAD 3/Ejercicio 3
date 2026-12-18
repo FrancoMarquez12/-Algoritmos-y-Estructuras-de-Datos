@@ -1,0 +1,29 @@
+using System;
+using System.IO;
+
+class SistemaGuardado
+{
+    public static void GuardarPartida(string ruta, string nombreJugador, int nivel, int puntos)
+    {
+        using StreamWriter sw = new StreamWriter(ruta, append: false);
+        sw.WriteLine(nombreJugador);
+        sw.WriteLine(nivel);
+        sw.WriteLine(puntos);
+    }
+
+    public static void CargarPartida(string ruta)
+    {
+        if (!File.Exists(ruta))
+        {
+            Console.WriteLine("Todavía no hay ninguna partida guardada.");
+            return;
+        }
+
+        using StreamReader sr = new StreamReader(ruta);
+        string jugador = sr.ReadLine() ?? "Sin nombre";
+        int nivel = int.Parse(sr.ReadLine() ?? "1");
+        int puntos = int.Parse(sr.ReadLine() ?? "0");
+
+        Console.WriteLine($"Jugador: {jugador} | Nivel: {nivel} | Puntos: {puntos}");
+    }
+}
