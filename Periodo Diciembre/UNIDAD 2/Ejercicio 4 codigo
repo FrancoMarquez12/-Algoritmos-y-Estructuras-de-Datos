@@ -1,0 +1,172 @@
+using System;
+
+class Ejercicio4Hotel
+{
+    const int PISOS = 5;
+    const int HABITACIONES = 10;
+
+    static void Main()
+    {
+        double[,] hotel = new double[PISOS, HABITACIONES];
+        int opcion;
+
+        do
+        {
+            Console.WriteLine("\n--- GESTIÓN HOTEL DE LUJO ---");
+            Console.WriteLine("1. Registrar huésped (ocupar habitación)");
+            Console.WriteLine("2. Análisis de rentabilidad por piso");
+            Console.WriteLine("3. Estadísticas de densidad (ocupación total y vacías por piso)");
+            Console.WriteLine("4. Mantenimiento (detectar pisos vacíos)");
+            Console.WriteLine("5. Búsqueda VIP (habitación ocupada más cara)");
+            Console.WriteLine("6. Salir");
+            Console.Write("Opción: ");
+            opcion = int.Parse(Console.ReadLine()!);
+
+            switch (opcion)
+            {
+                case 1:
+                    Console.Write("Piso (0-4): ");
+                    int piso = int.Parse(Console.ReadLine()!);
+                    Console.Write("Habitación (0-9): ");
+                    int hab = int.Parse(Console.ReadLine()!);
+
+                    if (piso < 0 || piso >= PISOS || hab < 0 || hab >= HABITACIONES)
+                    {
+                        Console.WriteLine("Error: Piso o habitación fuera de rango.");
+                    }
+                    else if (hotel[piso, hab] != 0)
+                    {
+                        Console.WriteLine("Error: La habitación ya está ocupada.");
+                    }
+                    else
+                    {
+                        Console.Write("Precio de la habitación: $");
+                        double precio = double.Parse(Console.ReadLine()!);
+                        if (precio <= 0)
+                        {
+                            Console.WriteLine("Error: El precio debe ser mayor a 0.");
+                        }
+                        else
+                        {
+                            hotel[piso, hab] = precio;
+                            Console.WriteLine("Huésped registrado exitosamente.");
+                        }
+                    }
+                    break;
+
+                case 2:
+                    double maxIngreso = -1;
+                    int pisoMax = -1;
+                    for (int i = 0; i < PISOS; i++)
+                    {
+                        double ingresoPiso = 0;
+                        for (int j = 0; j < HABITACIONES; j++)
+                        {
+                            ingresoPiso += hotel[i, j];
+                        }
+                        Console.WriteLine($"Piso {i}: ${ingresoPiso:F2}");
+                        if (ingresoPiso > maxIngreso)
+                        {
+                            maxIngreso = ingresoPiso;
+                            pisoMax = i;
+                        }
+                    }
+                    Console.WriteLine("ElpisoquegeneramásdineroeselPisopisoMax({maxIngreso:F2})");
+                    break;
+
+                case 3:
+                    int ocupadas = 0;
+                    for (int i = 0; i < PISOS; i++)
+                    {
+                        for (int j = 0; j < HABITACIONES; j++)
+                        {
+                            if (hotel[i, j] > 0) ocupadas++;
+                        }
+                    }
+                    double porcentaje = (ocupadas * 100.0) / (PISOS * HABITACIONES);
+                    Console.WriteLine($"Ocupación total del hotel: {porcentaje:F2}% ({ocupadas}/{PISOS * HABITACIONES})");
+
+                    Console.Write("Ingrese un piso (0-4) para ver habitaciones vacías: ");
+                    int pConsulta = int.Parse(Console.ReadLine()!);
+                    if (pConsulta >= 0 && pConsulta < PISOS)
+                    {
+                        Console.Write($"Habitaciones vacías en el piso {pConsulta}: ");
+                        bool hayVacias = false;
+                        for (int j = 0; j < HABITACIONES; j++)
+                        {
+                            if (hotel[pConsulta, j] == 0)
+                            {
+                                Console.Write($"{j} ");
+                                hayVacias = true;
+                            }
+                        }
+                        if (!hayVacias) Console.Write("Ninguna (piso completo)");
+                        Console.WriteLine();
+                    }
+                    else
+                    {
+                        Console.WriteLine("Piso inválido.");
+                    }
+                    break;
+
+                case 4:
+                    bool algunoVacio = false;
+                    for (int i = 0; i < PISOS; i++)
+                    {
+                        bool pisoVacio = true;
+                        for (int j = 0; j < HABITACIONES; j++)
+                        {
+                            if (hotel[i, j] != 0)
+                            {
+                                pisoVacio = false;
+                                break;
+                            }
+                        }
+                        if (pisoVacio)
+                        {
+                            Console.WriteLine($"Piso {i} está completamente vacío (enviar equipo de limpieza).");
+                            algunoVacio = true;
+                        }
+                    }
+                    if (!algunoVacio)
+                    {
+                        Console.WriteLine("No hay pisos completamente vacíos.");
+                    }
+                    break;
+
+                case 5:
+                    double maxPrecio = 0;
+                    int vipPiso = -1, vipHab = -1;
+                    for (int i = 0; i < PISOS; i++)
+                    {
+                        for (int j = 0; j < HABITACIONES; j++)
+                        {
+                            if (hotel[i, j] > maxPrecio)
+                            {
+                                maxPrecio = hotel[i, j];
+                                vipPiso = i;
+                                vipHab = j;
+                            }
+                        }
+                    }
+                    if (vipPiso == -1)
+                    {
+                        Console.WriteLine("No hay habitaciones ocupadas actualmente.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("HabitaciónVIPmáscara:PisovipPiso,HabitaciónvipHab({maxPrecio:F2})");
+                    }
+                    break;
+
+                case 6:
+                    Console.WriteLine("Saliendo...");
+                    break;
+
+                default:
+                    Console.WriteLine("Opción inválida.");
+                    break;
+            }
+        } while (opcion != 6);
+    }
+}
