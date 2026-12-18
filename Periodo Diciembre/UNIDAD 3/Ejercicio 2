@@ -1,0 +1,41 @@
+using System;
+
+class ColaCircularInversa
+{
+    private readonly int[] elementos;
+    private readonly int capacidad;
+    private int frente;
+    private int final;
+    private int cantidad;
+
+    public ColaCircularInversa(int capacidad)
+    {
+        this.capacidad = capacidad;
+        elementos = new int[capacidad];
+    }
+
+    public bool Encolar(int valor)
+    {
+        if (cantidad == capacidad) return false; // Está llena
+
+        elementos[final] = valor;
+        final = (final - 1 + capacidad) % capacidad;
+        cantidad++;
+        return true;
+    }
+
+    public bool Desencolar(out int valor)
+    {
+        if (cantidad == 0) // Está vacía
+        {
+            valor = 0;
+            return false;
+        }
+
+        valor = elementos[frente];
+        frente = (frente - 1 + capacidad) % capacidad;
+        cantidad--;
+        return true;
+    }
+}
+
